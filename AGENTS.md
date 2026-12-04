@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All writeup figures live in `src/data/results.ts`, shaped like results.json; components read only from it. Why: swapping in the real results.json must be a one-file change.
+- Model colors are semantic tokens (`grpo`, `baseline`, `sft`, `pass`, `fail`) in src/styles.css; the base-model token is named `baseline` because `text-base` is Tailwind's font size.
