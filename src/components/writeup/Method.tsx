@@ -17,7 +17,7 @@ export function Method() {
         {steps.map((s, i) => (
           <li key={s.n} className="contents">
             <div className="card flex flex-col p-5">
-              <span className="font-mono text-xs text-primary">{s.n}</span>
+              <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
               <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground [&_b]:text-foreground [&_code]:text-foreground [&_code]:text-[0.8rem]">{s.body}</p>
               <p className="mt-auto pt-4 font-mono text-xs text-muted-foreground tnum">{s.foot}</p>
@@ -30,7 +30,7 @@ export function Method() {
           </li>
         ))}
       </ol>
-      <aside aria-labelledby="sft-why" className="mt-10 rounded-lg border border-sft/40 bg-sft-tint p-5 sm:p-6">
+      <aside aria-labelledby="sft-why" className="mt-10 rounded-[10px] bg-muted p-5 sm:p-6">
         <h3 id="sft-why" className="text-lg font-semibold text-foreground">Why synthetic SFT failed</h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-md border border-border bg-card p-4">

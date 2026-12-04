@@ -79,7 +79,7 @@ export function Reproduce() {
         </table>
       </div>
 
-      <aside aria-labelledby="limits" className="mt-12 rounded-lg border-2 border-foreground/80 bg-card p-5 sm:p-6">
+      <aside aria-labelledby="limits" className="mt-12 rounded-[10px] border border-foreground bg-card p-5 sm:p-6">
         <h3 id="limits" className="text-lg font-semibold">Honest limitations</h3>
         <ul className="prose-w mt-3 list-disc space-y-2 pl-5 text-[0.95rem] text-foreground">
           <li>Automated checks find only part of real accessibility issues (Deque's study: roughly 57% of issues by volume). A pass here is not WCAG conformance.</li>

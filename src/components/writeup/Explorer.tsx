@@ -98,7 +98,7 @@ export function Explorer() {
         {list.map((e) => (
           <li key={e.id}>
             <button type="button" aria-pressed={sel?.id === e.id} onClick={() => setSelId(e.id)}
-              className={cn("w-full rounded-md border p-3 text-left transition-colors", sel?.id === e.id ? "border-primary bg-accent" : "border-border bg-card hover:border-foreground/30")}>
+              className={cn("w-full rounded-md border p-3 text-left transition-colors", sel?.id === e.id ? "border-foreground bg-muted" : "border-border bg-background hover:bg-muted")}>
               <span className="block truncate font-mono text-sm">{e.domain}</span>
               <span className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs text-muted-foreground">{e.rule}</span>

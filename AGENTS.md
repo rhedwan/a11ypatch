@@ -31,4 +31,4 @@ use the editor.
 
 ## Project rules
 - All writeup figures live in `src/data/results.ts`, shaped like results.json; components read only from it. Why: swapping in the real results.json must be a one-file change.
-- Model colors are semantic tokens (`grpo`, `baseline`, `sft`, `pass`, `fail`) in src/styles.css; the base-model token is named `baseline` because `text-base` is Tailwind's font size.
+- UI chrome is Brandest grayscale (white panels on `shell`, 10px unit); model colors `grpo`, `baseline`, `sft` and status `pass`/`fail` are the only chromatic tokens, used only for data. The base-model token is `baseline` because `text-base` is Tailwind font size.

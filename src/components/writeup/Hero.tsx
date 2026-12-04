@@ -33,7 +33,7 @@ export function Hero() {
           <li key={t} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">{t}</li>
         ))}
       </ul>
-      <h1 id="title" className="mt-6 max-w-[22ch] text-4xl leading-[1.1] sm:text-5xl lg:text-6xl text-foreground">
+      <h1 id="title" className="mt-6 max-w-[24ch] text-[2rem] sm:text-[2.5rem] text-foreground">
         Offline GRPO with browser axe-core verification for HTML accessibility repair
       </h1>
       <div className="prose-w mt-6 text-muted-foreground">
@@ -45,7 +45,7 @@ export function Hero() {
       </div>
       <nav aria-label="Project links" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
         {links.map((l) => (
-          <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary underline underline-offset-4 hover:text-foreground">
+          <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-foreground underline underline-offset-4 hover:text-foreground">
             {l.label} <ExternalLink className="size-3.5" aria-hidden="true" /><span className="sr-only">(opens in new tab)</span>
           </a>
         ))}
@@ -54,7 +54,7 @@ export function Hero() {
         </a>
       </nav>
       {isPlaceholder && (
-        <p role="note" className="mt-6 rounded-md border border-sft/40 bg-sft-tint px-3 py-2 text-sm text-sft">
+        <p role="note" className="mt-6 rounded-[5px] bg-muted px-3 py-2 text-sm text-foreground">
           Placeholder data: per-rule, per-domain and example figures are illustrative until <code>results.json</code> is loaded.
         </p>
       )}

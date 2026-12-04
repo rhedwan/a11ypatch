@@ -11,7 +11,7 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap rounded-md border border-border bg-card p-0.5">
+    <div role="group" aria-label={label} className="inline-flex flex-wrap rounded-[6px] border border-border bg-background p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -19,9 +19,9 @@ export function Segmented<T extends string>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded-[5px] font-medium transition-colors",
+            "rounded-[4px] font-medium transition-colors",
             size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
-            value === o.value ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+            value === o.value ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {o.label}
@@ -39,7 +39,7 @@ export function FilterPill({ active, onClick, children }: { active: boolean; onC
       onClick={onClick}
       className={cn(
         "rounded-full border px-3 py-1 text-sm tnum transition-colors",
-        active ? "border-primary bg-accent text-accent-foreground font-medium" : "border-border bg-card text-muted-foreground hover:text-foreground",
+        active ? "border-foreground bg-muted text-foreground font-medium" : "border-border bg-card text-muted-foreground hover:text-foreground",
       )}
     >
       {children}
@@ -66,8 +66,8 @@ export function Badge({ tone, children }: { tone: "pass" | "fail" | "grpo" | "ba
 export function SectionHeading({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: string; children?: ReactNode }) {
   return (
     <header className="mb-8">
-      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{eyebrow}</p>
-      <h2 id={id} className="mt-2 text-3xl sm:text-4xl text-foreground scroll-mt-24">{title}</h2>
+      <p className="text-xs text-muted-foreground">{eyebrow}</p>
+      <h2 id={id} className="mt-2 text-2xl text-foreground scroll-mt-24">{title}</h2>
       {children && <div className="prose-w mt-3 text-muted-foreground">{children}</div>}
     </header>
   );
