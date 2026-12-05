@@ -81,11 +81,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Offline GRPO for HTML Accessibility Repair" },
-      { name: "description", content: "Research writeup and evaluation explorer for a Qwen3-4B accessibility-repair model." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Offline GRPO for HTML Accessibility Repair" },
-      { property: "og:description", content: "Research writeup and evaluation explorer for a Qwen3-4B accessibility-repair model." },
+      { title: "A11yPatch · Gemma 4 26B-A4B HTML Accessibility Repair" },
+      {
+        name: "description",
+        content:
+          "Two-stage verified ReST-SFT and offline GRPO on Gemma 4 26B-A4B for WCAG accessibility repair with offline Chromium axe-core verification.",
+      },
+      { name: "author", content: "@rhedwan" },
+      { property: "og:title", content: "A11yPatch · Gemma 4 26B-A4B HTML Accessibility Repair" },
+      {
+        property: "og:description",
+        content:
+          "Two-stage verified ReST-SFT and offline GRPO on Gemma 4 26B-A4B for WCAG accessibility repair with offline Chromium axe-core verification.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -97,7 +105,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap",
+      },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
