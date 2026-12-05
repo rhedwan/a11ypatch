@@ -48,7 +48,7 @@ export function Method() {
 
   return (
     <section aria-labelledby="method" className="py-14 border-t border-border">
-      <SectionHeading id="method" eyebrow="03 · How It Works" title="Two-stage browser RL pipeline">
+      <SectionHeading id="method" eyebrow="05 · How It Works" title="Two-stage browser RL pipeline">
         <p>
           Offline Chromium grades every candidate HTML edit. Two training stages fix structure
           breaks that single-stage RL did not escape.

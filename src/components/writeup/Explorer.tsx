@@ -97,7 +97,7 @@ export function Explorer() {
     <section aria-labelledby="explorer" className="py-14 border-t border-border">
       <SectionHeading
         id="explorer"
-        eyebrow="04 · Real Diffs"
+        eyebrow="06 · Real Diffs"
         title="Before and after held-out HTML repairs"
       >
         <p>

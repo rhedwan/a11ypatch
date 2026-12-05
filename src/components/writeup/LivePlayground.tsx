@@ -360,7 +360,7 @@ export function LivePlayground() {
     <section aria-labelledby="playground" className="py-14 border-t border-border">
       <SectionHeading
         id="playground"
-        eyebrow="01 · Live Demo"
+        eyebrow="03 · Live Demo"
         title="Test Gemma 4 on HTML or any public URL"
       >
         <p>

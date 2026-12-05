@@ -82,7 +82,7 @@ export function Reproduce() {
     <section aria-labelledby="reproduce" className="py-14 border-t border-border">
       <SectionHeading
         id="reproduce"
-        eyebrow="05 · Reproduce & Stack"
+        eyebrow="07 · Reproduce & Stack"
         title="Reproduce, platforms used, and limits"
       >
         <p>

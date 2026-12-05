@@ -891,7 +891,7 @@ export function Results() {
     <section aria-labelledby="results" className="py-14 border-t border-border">
       <SectionHeading
         id="results"
-        eyebrow="02 · Test Results"
+        eyebrow="04 · Test Results"
         title="676 held-out sections across 23 unseen domains"
       >
         <p className="tnum">

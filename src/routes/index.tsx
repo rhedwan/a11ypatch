@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { meta } from "@/data/results";
 import { Hero } from "@/components/writeup/Hero";
+import { Problem } from "@/components/writeup/Problem";
+import { DataSource } from "@/components/writeup/DataSource";
 import { LivePlayground } from "@/components/writeup/LivePlayground";
 import { Results } from "@/components/writeup/Results";
 import { Method } from "@/components/writeup/Method";
@@ -27,6 +29,8 @@ export const Route = createFileRoute("/")({
 
 const toc = [
   ["title", "Overview"],
+  ["problem", "The Problem"],
+  ["data", "The Data"],
   ["playground", "Live Demo"],
   ["results", "Test Results"],
   ["method", "How It Works"],
@@ -94,6 +98,8 @@ function Index() {
           className="mt-2.5 min-w-0 rounded-[10px] bg-background px-5 pt-10 sm:px-8 focus:outline-hidden"
         >
           <Hero />
+          <Problem />
+          <DataSource />
           <LivePlayground />
           <Results />
           <Method />

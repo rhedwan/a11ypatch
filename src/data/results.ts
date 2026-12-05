@@ -92,6 +92,86 @@ export const problemStats = {
   paperFullFixUnderPct: 26,
   paperStructureDriftPct: 30,
   paperRetryCostIncreasePct: 52,
+  webaimErrorElementRatio: 26,
+  webaimTopSixSharePct: 96,
+  webaimTopSixYears: 7,
+} as const;
+
+// Who the problem affects. Each figure carries its own source.
+export const peopleStats = [
+  {
+    id: "disability",
+    value: "1.3 billion",
+    label: "people live with a significant disability",
+    detail: "16% of the world, or 1 in 6 people.",
+    source: "WHO, 2026",
+    url: "https://www.who.int/news-room/fact-sheets/detail/disability-and-health",
+  },
+  {
+    id: "vision",
+    value: "2.2 billion",
+    label: "people have a near or distance vision impairment",
+    detail: "At least 1 billion of these cases are preventable or not yet treated.",
+    source: "WHO, 2026",
+    url: "https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment",
+  },
+  {
+    id: "nigeria",
+    value: "35.1 million",
+    label: "persons with disabilities live in Nigeria",
+    detail: "Estimate from the National Commission for Persons with Disabilities.",
+    source: "NCPWD via TheCable",
+    url: "https://www.thecable.ng/35m-people-living-with-disabilities-in-nigeria-says-ncpwd/",
+  },
+] as const;
+
+// WebAIM Million 2026: the six failure types that hold 96% of detected errors.
+// `rules` lists the axe-core rules that A11yPatch trains on for that failure type.
+export const webaimTopFailures = [
+  { failure: "Low-contrast text", pct: 83.9, rules: [] },
+  { failure: "Images with no alt text", pct: 53.1, rules: ["image-alt"] },
+  {
+    failure: "Form fields with no label",
+    pct: 51.0,
+    rules: ["label", "select-name", "aria-input-field-name"],
+  },
+  { failure: "Empty links", pct: 46.3, rules: ["link-name"] },
+  { failure: "Empty buttons", pct: 30.6, rules: ["button-name"] },
+  { failure: "Page language not set", pct: 13.5, rules: [] },
+] as const satisfies readonly { failure: string; pct: number; rules: readonly RuleId[] }[];
+
+// How Firecrawl Local collected the corpus (a11y-repair-rl/data/evidence/firecrawl-worldwide-growth.json).
+export const collectionStats = {
+  firecrawlVersion: "0.1.1",
+  firecrawlCloudCredits: 0,
+  axeVersion: "4.14.1",
+  axeAudits: 74815,
+  sectionCandidates: 105108,
+  failingBeforeDedup: 6334,
+  verifiedRows: 3878,
+  sectionMinChars: 300,
+  sectionMaxChars: 6000,
+  crossSplitDomainConflicts: 0,
+  crossSplitIdenticalPrompts: 0,
+  nigeriaPages: 43,
+  nigeriaTrainRows: 177,
+  sectorPages: [
+    { sector: "News", pages: 500 },
+    { sector: "Government", pages: 103 },
+    { sector: "University", pages: 70 },
+    { sector: "NGO", pages: 59 },
+    { sector: "Banking", pages: 37 },
+    { sector: "Online store", pages: 27 },
+    { sector: "Small business", pages: 17 },
+  ],
+  topCountries: [
+    { code: "NG", name: "Nigeria", pages: 43 },
+    { code: "US", name: "United States", pages: 42 },
+    { code: "GB", name: "United Kingdom", pages: 29 },
+    { code: "CA", name: "Canada", pages: 26 },
+    { code: "KR", name: "South Korea", pages: 23 },
+    { code: "NL", name: "Netherlands", pages: 23 },
+  ],
 } as const;
 
 export const corpusStats = {
