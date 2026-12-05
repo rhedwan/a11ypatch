@@ -8,11 +8,17 @@ import { Badge, FilterPill, Segmented, SectionHeading } from "./ui";
 type InputTab = "paste" | "url";
 type RepairMode = "compare" | "locked";
 
+interface ViolationNode {
+  rule_id: string;
+  html: string;
+  target: string[];
+}
+
 interface ViolationSummary {
   total: number;
   by_rule: Record<string, number>;
   rules: string[];
-  nodes: { rule_id: string; html: string; target: string[] }[];
+  nodes: ViolationNode[];
 }
 
 interface AuditResponse {
@@ -28,6 +34,15 @@ interface FetchedSection {
   violations: ViolationSummary;
 }
 
+interface PageSummary {
+  total_failing_sections: number;
+  returned_failing_sections: number;
+  total_violations: number;
+  by_rule: Record<string, number>;
+  rules: string[];
+  page_lang_issues: ViolationNode[];
+}
+
 interface FetchUrlResponse {
   url: string;
   domain: string;
@@ -35,6 +50,7 @@ interface FetchUrlResponse {
   axe_version: string;
   candidate_sections_found: number;
   sections_scanned: number;
+  page_summary?: PageSummary;
   failing_sections: FetchedSection[];
   elapsed_ms: number;
 }
@@ -65,6 +81,69 @@ interface RepairResponse {
   base?: LiveArmResult;
   locked?: LiveArmResult;
   total_ms: number;
+}
+
+const RULE_FIX_GUIDANCE: Record<string, string> = {
+  "image-alt":
+    'Add descriptive alt="..." from surrounding context (or alt="" if purely decorative).',
+  "input-image-alt": 'Add alt="..." describing the image button action.',
+  "role-img-alt": 'Add aria-label or aria-labelledby to the role="img" element.',
+  "svg-img-alt": "Add an accessible <title> or aria-label to the SVG image.",
+  "area-alt": "Add alt text describing the image-map <area> destination.",
+  label: 'Associate a <label for="..."> or add aria-label / aria-labelledby to the form field.',
+  "select-name": "Add aria-label or associate a <label> with the <select> dropdown.",
+  "aria-input-field-name": "Add aria-label or aria-labelledby to the ARIA input control.",
+  "link-name": "Add aria-label, visible link text, or alt text on a nested image inside <a>.",
+  "button-name": "Add aria-label or descriptive text inside <button>.",
+  "input-button-name": "Add a non-empty value or aria-label on the input button.",
+  "frame-title": 'Add a descriptive title="..." attribute to the <iframe>.',
+  "html-has-lang": 'Add a lang attribute (for example lang="en") to the page <html> tag.',
+  "html-lang-valid": "Replace the <html> lang value with a valid BCP 47 language code.",
+};
+
+function ViolationNodesList({
+  nodes,
+  title = "Fixes needed in this section",
+}: {
+  nodes: ViolationNode[];
+  title?: string;
+}) {
+  if (!nodes || nodes.length === 0) return null;
+  return (
+    <div className="mt-3 border-t border-border/70 pt-3">
+      <p className="text-xs font-medium text-foreground">
+        {title} ({nodes.length} element{nodes.length === 1 ? "" : "s"})
+      </p>
+      <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto pr-1">
+        {nodes.map((node, idx) => (
+          <li
+            key={`${node.rule_id}-${idx}`}
+            className="rounded-md border border-border bg-card p-2.5 text-xs"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="fail">
+                <X className="size-3" aria-hidden="true" /> {node.rule_id}
+              </Badge>
+              <span className="text-muted-foreground">
+                {RULE_FIX_GUIDANCE[node.rule_id] ??
+                  "Fix this WCAG violation without altering DOM structure."}
+              </span>
+            </div>
+            {node.html && (
+              <pre className="mt-1.5 overflow-x-auto rounded bg-muted/60 px-2 py-1 font-mono text-[0.72rem] text-foreground">
+                <code>{node.html}</code>
+              </pre>
+            )}
+            {node.target?.[0] && (
+              <p className="mt-1 truncate font-mono text-[0.68rem] text-muted-foreground">
+                Selector: {node.target[0]}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function DiffCode({ html, compareTo }: { html: string; compareTo: string }) {
@@ -197,6 +276,8 @@ export function LivePlayground() {
   const [mode, setMode] = useState<RepairMode>("compare");
   const [html, setHtml] = useState(livePresets[0]?.html ?? "");
   const [urlInput, setUrlInput] = useState("https://www.thejournal.ie/");
+  const [urlRuleFilter, setUrlRuleFilter] = useState<string>("all");
+  const [selectedSectionIdx, setSelectedSectionIdx] = useState<number>(0);
   const [apiOnline, setApiOnline] = useState<"checking" | "online" | "offline">("checking");
   const [auditRes, setAuditRes] = useState<AuditResponse | null>(null);
   const [fetchRes, setFetchRes] = useState<FetchUrlResponse | null>(null);
@@ -230,9 +311,23 @@ export function LivePlayground() {
     return () => window.clearInterval(id);
   }, [busy]);
 
+  const visibleSections = useMemo(() => {
+    if (!fetchRes) return [];
+    if (urlRuleFilter === "all") return fetchRes.failing_sections;
+    return fetchRes.failing_sections.filter((s) => s.violations.rules.includes(urlRuleFilter));
+  }, [fetchRes, urlRuleFilter]);
+
+  const activeFetchedSection = useMemo(() => {
+    if (!fetchRes) return null;
+    return (
+      visibleSections.find((s) => s.index === selectedSectionIdx) ?? visibleSections[0] ?? null
+    );
+  }, [fetchRes, visibleSections, selectedSectionIdx]);
+
   async function runAudit(targetHtml = html) {
     setError(null);
     setBusy("audit");
+    setRepairRes(null);
     try {
       const r = await fetch(`${DEMO_API_BASE}/audit`, {
         method: "POST",
@@ -253,17 +348,23 @@ export function LivePlayground() {
     setError(null);
     setBusy("fetch");
     setFetchRes(null);
+    setAuditRes(null);
+    setRepairRes(null);
+    setUrlRuleFilter("all");
+    setSelectedSectionIdx(0);
     try {
       const r = await fetch(`${DEMO_API_BASE}/fetch-url`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: urlInput, max_sections: 6 }),
+        body: JSON.stringify({ url: urlInput, max_sections: 50 }),
       });
-      const body = await r.json();
-      if (!r.ok) throw new Error(body.detail || `HTTP ${r.status}`);
+      const body: FetchUrlResponse = await r.json();
+      if (!r.ok)
+        throw new Error((body as unknown as { detail?: string }).detail || `HTTP ${r.status}`);
       setFetchRes(body);
       if (body.failing_sections?.length > 0) {
-        setHtml(body.failing_sections[0].html);
+        setHtml(body.failing_sections[0]!.html);
+        setSelectedSectionIdx(body.failing_sections[0]!.index);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not fetch and scan URL.");
@@ -300,8 +401,9 @@ export function LivePlayground() {
         title="Live Gemma 4 side-by-side playground"
       >
         <p>
-          Runs real offline Chromium{" "}
-          <code className="text-sm text-foreground">axe-core {meta.axe_version}</code> and live{" "}
+          Runs sandboxed Chromium{" "}
+          <code className="text-sm text-foreground">axe-core {meta.axe_version}</code>{" "}
+          (network-isolated for safety & determinism) and live{" "}
           <code className="text-sm text-foreground">{meta.base}</code> vs{" "}
           <code className="text-sm text-foreground">{meta.model}</code> on Modal H200 GPUs
           (scale-to-zero when idle; first cold boot takes ~2–3 min for 51.6 GB bfloat16 MoE weights,
@@ -332,7 +434,7 @@ export function LivePlayground() {
               tone={apiOnline === "online" ? "pass" : apiOnline === "offline" ? "fail" : "neutral"}
             >
               {apiOnline === "online"
-                ? "Modal API live · axe-core 4.14.1"
+                ? "Modal API live · Sandboxed axe-core 4.14.1"
                 : apiOnline === "checking"
                   ? "Checking Modal API…"
                   : "Modal API unreachable"}
@@ -362,12 +464,12 @@ export function LivePlayground() {
               >
                 {busy === "fetch" ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Scanning (
-                    {elapsed}s)…
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Auditing full
+                    page ({elapsed}s)…
                   </>
                 ) : (
                   <>
-                    <Globe className="size-4" aria-hidden="true" /> Scrape & Audit URL
+                    <Globe className="size-4" aria-hidden="true" /> Audit Entire Page
                   </>
                 )}
               </button>
@@ -375,48 +477,123 @@ export function LivePlayground() {
 
             {fetchRes && (
               <div className="rounded-md border border-border bg-muted/40 p-4" aria-live="polite">
-                <p className="text-sm text-foreground">
-                  Fetched <code className="font-mono">{fetchRes.domain}</code> via{" "}
-                  <code className="font-mono">{fetchRes.fetch_source}</code> in{" "}
-                  <span className="tnum">{(fetchRes.elapsed_ms / 1000).toFixed(1)}s</span>: found{" "}
-                  <strong className="tnum">{fetchRes.failing_sections.length}</strong> failing
-                  sections (scanned {fetchRes.sections_scanned} of{" "}
-                  {fetchRes.candidate_sections_found} candidates).
-                </p>
-                {fetchRes.failing_sections.length > 0 ? (
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {fetchRes.failing_sections.map((sec) => (
-                      <li key={sec.index}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setHtml(sec.html);
-                            setRepairRes(null);
-                          }}
-                          className={cn(
-                            "w-full rounded-md border p-2.5 text-left text-xs transition-colors",
-                            html === sec.html
-                              ? "border-foreground bg-card"
-                              : "border-border bg-background hover:bg-card",
-                          )}
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-sm text-foreground">
+                    Audited <code className="font-mono">{fetchRes.domain}</code> via{" "}
+                    <code className="font-mono">{fetchRes.fetch_source}</code> in{" "}
+                    <span className="tnum">{(fetchRes.elapsed_ms / 1000).toFixed(1)}s</span>:{" "}
+                    <strong className="tnum">
+                      {fetchRes.page_summary?.total_violations ??
+                        fetchRes.failing_sections.reduce((acc, s) => acc + s.violations.total, 0)}
+                    </strong>{" "}
+                    HTML WCAG violations across{" "}
+                    <strong className="tnum">
+                      {fetchRes.page_summary?.total_failing_sections ??
+                        fetchRes.failing_sections.length}
+                    </strong>{" "}
+                    failing sections ({fetchRes.sections_scanned} of{" "}
+                    {fetchRes.candidate_sections_found} extracted sections scanned).
+                  </p>
+                  <span className="text-[0.7rem] text-muted-foreground">
+                    14 HTML-only rules (excludes CSS color-contrast)
+                  </span>
+                </div>
+
+                {fetchRes.page_summary?.page_lang_issues &&
+                  fetchRes.page_summary.page_lang_issues.length > 0 && (
+                    <div className="mt-3 rounded-md border border-fail/30 bg-fail-tint/60 p-2.5 text-xs">
+                      <p className="font-medium text-fail">Page-level document fix needed:</p>
+                      {fetchRes.page_summary.page_lang_issues.map((item, i) => (
+                        <p key={i} className="mt-1 text-foreground">
+                          <code className="font-mono">{item.rule_id}</code>:{" "}
+                          {RULE_FIX_GUIDANCE[item.rule_id]}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+
+                {fetchRes.page_summary && fetchRes.page_summary.rules.length > 0 && (
+                  <div
+                    className="mt-3 flex flex-wrap gap-1.5"
+                    role="group"
+                    aria-label="Filter failing sections by WCAG rule"
+                  >
+                    <FilterPill
+                      active={urlRuleFilter === "all"}
+                      onClick={() => setUrlRuleFilter("all")}
+                    >
+                      All failing ({fetchRes.failing_sections.length})
+                    </FilterPill>
+                    {fetchRes.page_summary.rules
+                      .filter((r) => !r.startsWith("html-"))
+                      .map((r) => (
+                        <FilterPill
+                          key={r}
+                          active={urlRuleFilter === r}
+                          onClick={() => setUrlRuleFilter(r)}
                         >
-                          <span className="block font-medium text-foreground">
-                            Section #{sec.index + 1} ({sec.chars} chars)
-                          </span>
-                          <span className="mt-1 flex flex-wrap gap-1">
-                            {sec.violations.rules.map((r) => (
-                              <Badge key={r} tone="fail">
-                                {r} ({sec.violations.by_rule[r]})
-                              </Badge>
-                            ))}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                          <span className="font-mono text-xs">{r}</span> (
+                          {fetchRes.page_summary?.by_rule[r]})
+                        </FilterPill>
+                      ))}
+                  </div>
+                )}
+
+                {visibleSections.length > 0 ? (
+                  <>
+                    <ul className="mt-3 grid max-h-60 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                      {visibleSections.map((sec) => {
+                        const isSelected = activeFetchedSection?.index === sec.index;
+                        return (
+                          <li key={sec.index}>
+                            <button
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                setSelectedSectionIdx(sec.index);
+                                setHtml(sec.html);
+                                setAuditRes(null);
+                                setRepairRes(null);
+                              }}
+                              className={cn(
+                                "w-full rounded-md border p-2.5 text-left text-xs transition-colors",
+                                isSelected
+                                  ? "border-foreground bg-card"
+                                  : "border-border bg-background hover:bg-card",
+                              )}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-medium text-foreground">
+                                  Section #{sec.index + 1}
+                                </span>
+                                <span className="font-mono text-[0.68rem] text-muted-foreground tnum">
+                                  {sec.violations.total} issue
+                                  {sec.violations.total === 1 ? "" : "s"} · {sec.chars}c
+                                </span>
+                              </div>
+                              <span className="mt-1.5 flex flex-wrap gap-1">
+                                {sec.violations.rules.map((r) => (
+                                  <Badge key={r} tone="fail">
+                                    {r} ({sec.violations.by_rule[r]})
+                                  </Badge>
+                                ))}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+
+                    {activeFetchedSection && (
+                      <ViolationNodesList
+                        nodes={activeFetchedSection.violations.nodes}
+                        title={`All fixes needed in Section #${activeFetchedSection.index + 1}`}
+                      />
+                    )}
+                  </>
                 ) : (
                   <p className="mt-2 text-sm text-pass">
-                    No target WCAG HTML violations detected in sampled sections.
+                    No target HTML WCAG violations detected in scanned sections.
                   </p>
                 )}
               </div>
@@ -451,7 +628,7 @@ export function LivePlayground() {
             htmlFor="live-html-textarea"
             className="block text-xs font-medium text-muted-foreground"
           >
-            HTML section (audited offline with Chromium axe-core 4.14.1, up to 12 KB)
+            HTML section (audited in sandboxed Chromium with axe-core 4.14.1, up to 12 KB)
           </label>
           <textarea
             id="live-html-textarea"
@@ -533,9 +710,8 @@ export function LivePlayground() {
           <div className="mt-5 rounded-md border border-border bg-muted/40 p-4" aria-live="polite">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium text-foreground">
-                Offline Chromium axe-core {auditRes.axe_version}: {auditRes.violations.total} target
-                violation
-                {auditRes.violations.total === 1 ? "" : "s"}
+                Sandboxed Chromium (axe-core {auditRes.axe_version}): {auditRes.violations.total}{" "}
+                target violation{auditRes.violations.total === 1 ? "" : "s"}
               </p>
               <span className="font-mono text-xs text-muted-foreground tnum">
                 {auditRes.audit_ms} ms
@@ -555,6 +731,7 @@ export function LivePlayground() {
                 ))
               )}
             </div>
+            <ViolationNodesList nodes={auditRes.violations.nodes} />
           </div>
         )}
 
@@ -574,10 +751,19 @@ export function LivePlayground() {
                 )}
               </div>
               <span className="font-mono tnum">
-                End-to-end {(repairRes.total_ms / 1000).toFixed(1)}s · axe-core{" "}
+                End-to-end {(repairRes.total_ms / 1000).toFixed(1)}s · Sandboxed axe-core{" "}
                 {repairRes.axe_version}
               </span>
             </div>
+
+            {repairRes.original.violations.nodes.length > 0 && (
+              <div className="rounded-md border border-border bg-muted/30 p-3">
+                <ViolationNodesList
+                  nodes={repairRes.original.violations.nodes}
+                  title="Violations targeted in this repair"
+                />
+              </div>
+            )}
 
             <div
               className={cn(
