@@ -134,17 +134,15 @@ export function Explorer() {
   );
 
   return (
-    <section aria-labelledby="explorer" className="py-16 border-t border-border">
+    <section aria-labelledby="explorer" className="py-14 border-t border-border">
       <SectionHeading
         id="explorer"
-        eyebrow="§4 · Real Held-Out Diffs"
-        title="Before / after held-out repair explorer"
+        eyebrow="04 · Real Diffs"
+        title="Before and after held-out HTML repairs"
       >
         <p>
-          Ten real sections taken directly from the 676-row held-out test ledger (8 wins spanning
-          every multi-row WCAG rule plus Nigerian <code>ekitistate.gov.ng</code>, and 2 honest
-          remaining failures). Compare Locked Gemma 4 against Base Gemma 4 or Frontier Kimi K2.5
-          with zero wait.
+          Ten real sections from the 676-row test set (8 wins and 2 remaining failures). Switch
+          between Base Gemma 4 and Kimi K2.5 with zero wait.
         </p>
       </SectionHeading>
 

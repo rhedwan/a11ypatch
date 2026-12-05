@@ -2,15 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { meta } from "@/data/results";
 import { Hero } from "@/components/writeup/Hero";
 import { LivePlayground } from "@/components/writeup/LivePlayground";
-import { Method } from "@/components/writeup/Method";
 import { Results } from "@/components/writeup/Results";
+import { Method } from "@/components/writeup/Method";
 import { Explorer } from "@/components/writeup/Explorer";
-import { DatasetInspector } from "@/components/writeup/DatasetInspector";
 import { Reproduce } from "@/components/writeup/Reproduce";
 
-const title = "A11yPatch · Gemma 4 26B-A4B Browser-Verified RL for HTML Accessibility Repair";
+const title = "A11yPatch · Gemma 4 26B-A4B Browser RL for HTML Accessibility Repair";
 const description =
-  "White Circle Halo Competition (ft-gemma): two-stage verified ReST-SFT and offline GRPO on google/gemma-4-26B-A4B-it doubles held-out WCAG repairs (37.9% to 75.7%, 97.6% across 22 unseen domains) and beats OpenRouter frontier Kimi K2.5 (+264/-3, p=2.68e-74).";
+  "A11yPatch trains google/gemma-4-26B-A4B-it with Halo and Chromium axe-core checks. Full HTML repairs double from 37.9% to 75.7% on 676 unseen sections and beat Kimi K2.5 (+264/-3).";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,13 +28,12 @@ export const Route = createFileRoute("/")({
 const toc = [
   ["title", "Overview"],
   ["playground", "Live Demo"],
-  ["method", "Method & Ablations"],
-  ["results", "676-Row Results"],
-  ["explorer", "Held-Out Diffs"],
-  ["dataset-inspector", "100 Training Rows"],
+  ["results", "Test Results"],
+  ["method", "How It Works"],
+  ["explorer", "Real Diffs"],
   ["reproduce", "Reproduce"],
   ["platforms", "Platforms Used"],
-  ["limits", "Limitations"],
+  ["limits", "Honest Limits"],
 ] as const;
 
 function Index() {
@@ -97,10 +95,9 @@ function Index() {
         >
           <Hero />
           <LivePlayground />
-          <Method />
           <Results />
+          <Method />
           <Explorer />
-          <DatasetInspector />
           <Reproduce />
         </main>
       </div>
@@ -114,7 +111,7 @@ function Index() {
             rel="noreferrer"
             className="underline underline-offset-4 hover:text-foreground"
           >
-            Gemma 4 Checkpoint (HF)
+            Model (HF)
           </a>
           <a
             href={meta.links.dataset}
@@ -122,7 +119,7 @@ function Index() {
             rel="noreferrer"
             className="underline underline-offset-4 hover:text-foreground"
           >
-            Verified Dataset (HF)
+            Dataset (HF)
           </a>
           <a
             href={meta.links.lovable_repo}
@@ -130,7 +127,7 @@ function Index() {
             rel="noreferrer"
             className="underline underline-offset-4 hover:text-foreground"
           >
-            Lovable GitHub Repo
+            Lovable Repo
           </a>
           <a
             href={meta.links.halo_fork}
@@ -138,7 +135,7 @@ function Index() {
             rel="noreferrer"
             className="underline underline-offset-4 hover:text-foreground"
           >
-            Halo Submission Repo ({meta.track})
+            Halo Repo ({meta.track})
           </a>
         </div>
       </footer>

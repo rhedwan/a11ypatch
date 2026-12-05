@@ -1,97 +1,133 @@
 import { useState } from "react";
-import { ablations } from "@/data/results";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { ablations, corpusStats as c, meta, templateParityStats as tp } from "@/data/results";
 import { Badge, Segmented, SectionHeading } from "./ui";
 
-const steps = [
+const stages = [
   {
     n: "01",
-    title: "Real multilingual web corpus",
-    body: (
-      <>
-        Firecrawl Local 0.1.1 scraped <b className="tnum">813</b> public pages across{" "}
-        <b className="tnum">183</b> domains in <b className="tnum">68</b> countries →{" "}
-        <b className="tnum">3,878</b> browser-verified broken sections.
-      </>
-    ),
-    foot: "3,111 train · 91 val · 676 held-out test · zero domain overlap",
+    title: "Scrape web",
+    stat: `${c.pages} pages`,
+    sub: `${c.domains} domains · ${c.countries} countries`,
+    detail: "Firecrawl Local 0.1.1 collected real broken HTML sections.",
   },
   {
     n: "02",
-    title: "Deterministic M1 verifier",
-    body: (
-      <>
-        Offline Chromium + <code>axe-core 4.14.1</code> + strict <code>html5lib</code> structure
-        check: visible text, links, images, and form controls must stay intact.
-      </>
-    ),
-    foot: "M4 White Circle alt-text reward kept off after blind calibration",
+    title: "Verify in Chromium",
+    stat: "axe-core 4.14.1",
+    sub: "+ html5lib DOM check",
+    detail: "Visible text, links, images, and form controls must stay intact.",
   },
   {
     n: "03",
-    title: "Stage-1 verified ReST-SFT",
-    body: (
-      <>
-        Halo SFT on <b className="tnum">2,775</b> M1-verified <code>grade = 1.0</code> repairs
-        covering all 13 WCAG rules (184 packed steps, <b className="tnum">635 s</b> on 1× H200).
-      </>
-    ),
-    foot: "Lifted train pass@8 from 70.4% to 94.3% · val 67 → 81/91",
+    title: "Stage-1 ReST-SFT",
+    stat: `${c.stage1VerifiedRows.toLocaleString("en-US")} fixes`,
+    sub: `${c.stage1WallSec}s on 1x H200`,
+    detail: "Halo SFT on grade 1.0 fixes lifted train pass@8 to 94.3%.",
   },
   {
     n: "04",
-    title: "Stage-2 on-policy offline GRPO",
-    body: (
-      <>
-        Halo offline GRPO on <b className="tnum">657</b> fresh on-policy contrast groups (329 steps,
-        LoRA <code>r=64</code>, <code>kl_beta=0.04</code>, 1× H200).
-      </>
-    ),
-    foot: "pos/kl = 0.0024 vs neg/kl = 0.0422 · val 84/91 (+17/-0)",
+    title: "Stage-2 GRPO",
+    stat: `${c.stage2Groups} groups`,
+    sub: `${c.stage2Steps} steps · LoRA r=64`,
+    detail: "Fresh on-policy Halo GRPO cut validation structure breaks to 3.",
   },
 ];
 
 export function Method() {
   const [abView, setAbView] = useState<"chart" | "table">("chart");
 
+  const trainPct = (c.trainRows / c.sectionsTotal) * 100;
+  const valPct = (c.valRows / c.sectionsTotal) * 100;
+  const testPct = (c.testRows / c.sectionsTotal) * 100;
+
+  const plotTop = 36;
+  const plotBottom = 204;
+  const plotH = plotBottom - plotTop;
+  const ceilingY = plotBottom - (c.valParseableCeiling / c.valRows) * plotH;
+
   return (
-    <section aria-labelledby="method" className="py-16 border-t border-border">
-      <SectionHeading
-        id="method"
-        eyebrow="§2 · Method & Ablations"
-        title="Why Gemma 4 needed two-stage post-training"
-      >
+    <section aria-labelledby="method" className="py-14 border-t border-border">
+      <SectionHeading id="method" eyebrow="03 · How It Works" title="Two-stage browser RL pipeline">
         <p>
-          Every reward comes from a deterministic offline Chromium run. Base Gemma 4 already knew
-          how to fix accessibility attributes, yet broke DOM structure on 57.8% of held-out sections
-          by adding unrequested <code className="text-sm text-foreground">&lt;label&gt;</code>{" "}
-          wrappers, <code className="text-sm text-foreground">&lt;time&gt;</code> tags, or{" "}
-          <code className="text-sm text-foreground">role="search"</code> attributes.
+          Offline Chromium grades every candidate HTML edit. Two training stages fix structure
+          breaks that single-stage RL did not escape.
         </p>
       </SectionHeading>
 
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map((s) => (
-          <li key={s.n} className="card flex flex-col p-5">
-            <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
-            <h3 className="mt-1 text-base font-semibold">{s.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground [&_b]:text-foreground [&_code]:text-foreground [&_code]:text-[0.8rem]">
-              {s.body}
-            </p>
-            <p className="mt-auto pt-4 font-mono text-xs text-muted-foreground tnum">{s.foot}</p>
-          </li>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {stages.map((s, idx) => (
+          <div key={s.n} className="relative flex items-stretch">
+            <div className="card flex w-full flex-col p-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
+                <span className="font-mono text-xs font-semibold text-grpo tnum">{s.stat}</span>
+              </div>
+              <h3 className="mt-1.5 text-base font-semibold text-foreground">{s.title}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{s.detail}</p>
+              <p className="mt-auto pt-3 font-mono text-[11px] text-muted-foreground tnum">
+                {s.sub}
+              </p>
+            </div>
+            {idx < stages.length - 1 && (
+              <ArrowRight
+                className="pointer-events-none absolute -right-2.5 top-1/2 z-10 hidden size-4 -translate-y-1/2 rounded-full bg-background text-muted-foreground lg:block"
+                aria-hidden="true"
+              />
+            )}
+          </div>
         ))}
-      </ol>
+      </div>
 
-      <div className="card mt-8 p-5 sm:p-6">
+      <div className="card mt-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-medium text-foreground">
+            Dataset split: {c.sectionsTotal.toLocaleString("en-US")} verified sections · zero domain
+            overlap
+          </span>
+          <a
+            href={meta.links.dataset}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4"
+          >
+            Browse dataset on Hugging Face <ExternalLink className="size-3" aria-hidden="true" />
+          </a>
+        </div>
+        <div
+          className="mt-2.5 flex h-3 w-full overflow-hidden rounded-full bg-muted"
+          role="img"
+          aria-label="Dataset split bar: 3,111 train sections, 91 validation sections, and 676 held-out test sections with zero domain overlap"
+        >
+          <div className="bg-grpo" style={{ width: `${trainPct}%` }} />
+          <div className="bg-sft" style={{ width: `${valPct}%` }} />
+          <div className="bg-baseline" style={{ width: `${testPct}%` }} />
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground tnum">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-grpo" aria-hidden="true" /> Train:{" "}
+            {c.trainRows.toLocaleString("en-US")} (80.2%)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-sft" aria-hidden="true" /> Val: {c.valRows}{" "}
+            (2.3%)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-baseline" aria-hidden="true" /> Held-out test:{" "}
+            {c.testRows} (17.4%)
+          </span>
+        </div>
+      </div>
+
+      <div className="card mt-6 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-semibold">
-              Validation ablation progression (91 unseen sections, 9 domains)
+            <h3 className="text-lg font-semibold text-foreground">
+              Validation ablation ladder (91 unseen sections)
             </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Four scraped <code className="text-xs">observador.pt</code> inputs fail raw{" "}
-              <code>html5lib</code> parsing, setting the parseable ceiling at 87/91 (95.6%). Locked
-              Stage-2 repaired 84/87 (96.6%).
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Single-stage GRPO stalled at 70 to 73 because {c.zeroPassBasePrompts} train prompts
+              had zero passing base outputs. Stage-1 SFT broke the plateau.
             </p>
           </div>
           <Segmented
@@ -107,61 +143,144 @@ export function Method() {
         </div>
 
         {abView === "chart" ? (
-          <div
-            className="mt-6 space-y-4"
-            role="img"
-            aria-label="Bar chart of six Gemma 4 validation runs from 73.6% to 92.3%. Switch to Table for exact figures."
-          >
-            {ablations.map((run) => {
-              const rate = (run.full_fixes / run.rows) * 100;
-              const isLocked = run.id === "rsft_grpo_r1";
-              const isStage1 = run.id === "rsft_r1";
-              return (
-                <div
-                  key={run.id}
-                  className="grid grid-cols-1 gap-1.5 sm:grid-cols-[17rem_minmax(0,1fr)_8.5rem] sm:items-center sm:gap-4"
-                >
-                  <div className="min-w-0">
-                    <span className="text-sm font-medium text-foreground">{run.label}</span>
-                  </div>
-                  <div className="relative h-6 rounded bg-muted">
-                    <div
+          <div className="mt-5 overflow-x-auto">
+            <svg
+              viewBox="0 0 760 272"
+              className="w-full min-w-[36rem]"
+              role="img"
+              aria-label="Column chart of six Gemma 4 validation runs out of 91 sections: Base 67, GRPO R1 72, GRPO R1b 70, GRPO R2 73, Stage 1 SFT 81, and Locked Stage 2 84 against an 87-row parseable ceiling"
+            >
+              {[0, 30, 60, 91].map((tick) => {
+                const y = plotBottom - (tick / c.valRows) * plotH;
+                return (
+                  <g key={tick}>
+                    <line
+                      x1="40"
+                      x2="744"
+                      y1={y}
+                      y2={y}
+                      stroke="var(--border)"
+                      strokeDasharray={tick === 0 ? undefined : "3 3"}
+                    />
+                    <text
+                      x="32"
+                      y={y + 4}
+                      textAnchor="end"
+                      className="fill-muted-foreground text-[10px] tnum"
+                    >
+                      {tick}
+                    </text>
+                  </g>
+                );
+              })}
+
+              <line
+                x1="40"
+                x2="744"
+                y1={ceilingY}
+                y2={ceilingY}
+                stroke="var(--foreground)"
+                strokeOpacity="0.45"
+                strokeWidth="1.5"
+                strokeDasharray="5 4"
+              />
+              <text
+                x="744"
+                y={ceilingY - 6}
+                textAnchor="end"
+                className="fill-foreground text-[10px] font-medium tnum"
+              >
+                Parseable ceiling: 87/91 (4 broken raw inputs)
+              </text>
+
+              <rect
+                x="166"
+                y="48"
+                width="330"
+                height="160"
+                rx="8"
+                fill="var(--muted)"
+                fillOpacity="0.45"
+              />
+              <text
+                x="331"
+                y="64"
+                textAnchor="middle"
+                className="fill-muted-foreground text-[10px] font-medium"
+              >
+                Single-stage GRPO plateau (70 to 73)
+              </text>
+
+              {ablations.map((run, i) => {
+                const colW = 68;
+                const cx = 96 + i * 114;
+                const barH = (run.full_fixes / run.rows) * plotH;
+                const barY = plotBottom - barH;
+                const isLocked = run.id === "rsft_grpo_r1";
+                const isStage1 = run.id === "rsft_r1";
+                const fill = isLocked
+                  ? "var(--grpo)"
+                  : isStage1
+                    ? "var(--pass)"
+                    : run.id === "base"
+                      ? "var(--base)"
+                      : "var(--sft)";
+
+                return (
+                  <g key={run.id}>
+                    <rect
+                      x={cx - colW / 2}
+                      y={barY}
+                      width={colW}
+                      height={barH}
+                      rx="6"
+                      fill={fill}
+                      fillOpacity={isLocked || isStage1 ? 1 : 0.78}
+                    />
+                    <text
+                      x={cx}
+                      y={barY - 8}
+                      textAnchor="middle"
                       className={
                         isLocked
-                          ? "h-full rounded bg-grpo"
-                          : isStage1
-                            ? "h-full rounded bg-grpo/60"
-                            : "h-full rounded bg-baseline/70"
+                          ? "fill-grpo text-[13px] font-bold tnum"
+                          : "fill-foreground text-[12px] font-semibold tnum"
                       }
-                      style={{ width: `${rate}%` }}
-                    />
-                    <div
-                      className="absolute inset-y-0 border-r-2 border-dashed border-foreground/40"
-                      style={{ left: `${(87 / 91) * 100}%` }}
-                      title="Parseable ceiling: 87/91 (95.6%)"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-xs tnum sm:justify-end">
-                    <span className={isLocked ? "font-semibold text-grpo" : "text-foreground"}>
-                      {run.full_fixes}/91 ({rate.toFixed(1)}%)
-                    </span>
-                    <Badge tone={isLocked ? "pass" : "neutral"}>
-                      {run.structure_failures} struct
-                    </Badge>
-                  </div>
-                </div>
-              );
-            })}
-            <p className="text-xs text-muted-foreground">
-              Dashed line marks the 87/91 (95.6%) parseable HTML ceiling. Three single-stage GRPO
-              variants plateaued at 70–73/91 because 916 of 3,111 training prompts had 0/8 passing
-              base rollouts, and Halo's <code>prob_weighted</code> objective scales off-policy
-              gradients by base policy probability π.
-            </p>
+                    >
+                      {run.full_fixes}/91
+                    </text>
+                    <text
+                      x={cx}
+                      y={plotBottom + 18}
+                      textAnchor="middle"
+                      className="fill-foreground text-[11px] font-medium"
+                    >
+                      {run.shortLabel}
+                    </text>
+                    <text
+                      x={cx}
+                      y={plotBottom + 34}
+                      textAnchor="middle"
+                      className="fill-muted-foreground text-[10px] tnum"
+                    >
+                      {run.structure_failures} struct fail
+                    </text>
+                    <text
+                      x={cx}
+                      y={plotBottom + 49}
+                      textAnchor="middle"
+                      className="fill-muted-foreground text-[10px] tnum"
+                    >
+                      {run.paired === "—" ? "baseline" : run.paired}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
           </div>
         ) : (
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[44rem] text-sm tnum">
+          <div className="mt-5 overflow-x-auto">
+            <table className="w-full min-w-[42rem] text-sm tnum">
               <caption className="sr-only">
                 Gemma 4 validation ablations across 91 unseen sections
               </caption>
@@ -174,16 +293,16 @@ export function Method() {
                     Full fixes
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium text-right">
-                    Struct failures
+                    Struct breaks
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium text-right">
-                    Paired vs base
+                    vs Base
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium text-right">
-                    McNemar p
+                    p
                   </th>
                   <th scope="col" className="py-2 font-medium">
-                    Key finding
+                    Finding
                   </th>
                 </tr>
               </thead>
@@ -208,31 +327,56 @@ export function Method() {
         )}
       </div>
 
-      <aside aria-labelledby="template-fix" className="mt-6 rounded-[10px] bg-muted p-5 sm:p-6">
-        <h3 id="template-fix" className="text-base font-semibold text-foreground">
-          Gemma 4 engineering catch: train/serve chat-template parity
-        </h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-md border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground">Stock template mismatch (2-step smoke)</p>
-            <p className="mt-1 text-2xl font-semibold text-fail tnum">grad_norm 0.41 → 50.82</p>
-            <p className="mt-1 text-xs text-muted-foreground tnum">
-              pos/kl_mean spiked to 0.6757 because <code>add_generation_prompt=False</code> dropped{" "}
-              <code>&lt;|channel&gt;thought\n&lt;channel|&gt;</code>
+      <div className="card mt-6 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              Gemma 4 chat-template parity fix
+            </h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Stock Gemma 4 dropped <code>&lt;|channel&gt;thought&lt;channel|&gt;</code> during
+              training and spiked gradients. Aligning the template stabilized RL and restored stock{" "}
+              <code>chat_template.jinja</code> on merge with {tp.testLeaks} leaks.
             </p>
           </div>
-          <div className="rounded-md border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground">
-              Aligned template (gemma4_offline_nothink.jinja)
-            </p>
-            <p className="mt-1 text-2xl font-semibold text-pass tnum">grad_norm 0.09 – 0.13</p>
-            <p className="mt-1 text-xs text-muted-foreground tnum">
-              pos/kl_mean stayed 0.0167; stock <code>chat_template.jinja</code> restored on CPU LoRA
-              merge → 0 leaks on all 676 test rows
-            </p>
-          </div>
+          <Badge tone="pass">390x lower grad_norm</Badge>
         </div>
-      </aside>
+
+        <svg
+          viewBox="0 0 680 78"
+          className="mt-4 w-full"
+          role="img"
+          aria-label="Comparison bar chart: Stock template peaked at grad norm 50.82 with KL 0.6757. Aligned template stayed at grad norm 0.13 with KL 0.0167."
+        >
+          <text x="0" y="16" className="fill-foreground text-[11px] font-medium">
+            Stock template mismatch
+          </text>
+          <text
+            x="680"
+            y="16"
+            textAnchor="end"
+            className="fill-fail text-[11px] font-semibold tnum"
+          >
+            grad_norm {tp.stockGradPeak} · pos/kl {tp.stockKlMean}
+          </text>
+          <rect x="0" y="22" width="680" height="10" rx="5" fill="var(--muted)" />
+          <rect x="0" y="22" width="680" height="10" rx="5" fill="var(--fail)" />
+
+          <text x="0" y="54" className="fill-foreground text-[11px] font-medium">
+            Aligned training template (gemma4_offline_nothink.jinja)
+          </text>
+          <text
+            x="680"
+            y="54"
+            textAnchor="end"
+            className="fill-pass text-[11px] font-semibold tnum"
+          >
+            grad_norm {tp.alignedGradMin} to {tp.alignedGradMax} · pos/kl {tp.alignedKlMean}
+          </text>
+          <rect x="0" y="60" width="680" height="10" rx="5" fill="var(--muted)" />
+          <rect x="0" y="60" width="8" height="10" rx="4" fill="var(--pass)" />
+        </svg>
+      </div>
     </section>
   );
 }

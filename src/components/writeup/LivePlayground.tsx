@@ -84,20 +84,19 @@ interface RepairResponse {
 }
 
 const RULE_FIX_GUIDANCE: Record<string, string> = {
-  "image-alt":
-    'Add descriptive alt="..." from surrounding context (or alt="" if purely decorative).',
-  "input-image-alt": 'Add alt="..." describing the image button action.',
+  "image-alt": 'Add descriptive alt text from context, or alt="" for decorative images.',
+  "input-image-alt": "Add alt text that names the image button action.",
   "role-img-alt": 'Add aria-label or aria-labelledby to the role="img" element.',
-  "svg-img-alt": "Add an accessible <title> or aria-label to the SVG image.",
-  "area-alt": "Add alt text describing the image-map <area> destination.",
-  label: 'Associate a <label for="..."> or add aria-label / aria-labelledby to the form field.',
-  "select-name": "Add aria-label or associate a <label> with the <select> dropdown.",
+  "svg-img-alt": "Add a <title> element or aria-label to the SVG image.",
+  "area-alt": "Add alt text that names the image-map link destination.",
+  label: "Connect a <label> tag or add aria-label to the form field.",
+  "select-name": "Add aria-label or connect a <label> to the <select> menu.",
   "aria-input-field-name": "Add aria-label or aria-labelledby to the ARIA input control.",
-  "link-name": "Add aria-label, visible link text, or alt text on a nested image inside <a>.",
-  "button-name": "Add aria-label or descriptive text inside <button>.",
-  "input-button-name": "Add a non-empty value or aria-label on the input button.",
+  "link-name": "Add visible text, aria-label, or nested image alt text inside <a>.",
+  "button-name": "Add visible text or aria-label inside <button>.",
+  "input-button-name": "Add a non-empty value attribute or aria-label to the button.",
   "frame-title": 'Add a descriptive title="..." attribute to the <iframe>.',
-  "html-has-lang": 'Add a lang attribute (for example lang="en") to the page <html> tag.',
+  "html-has-lang": 'Add a lang attribute such as lang="en" to the <html> tag.',
   "html-lang-valid": "Replace the <html> lang value with a valid BCP 47 language code.",
 };
 
@@ -394,20 +393,17 @@ export function LivePlayground() {
   }
 
   return (
-    <section aria-labelledby="playground" className="py-16 border-t border-border">
+    <section aria-labelledby="playground" className="py-14 border-t border-border">
       <SectionHeading
         id="playground"
-        eyebrow="§1 · Live Model Demo"
-        title="Live Gemma 4 side-by-side playground"
+        eyebrow="01 · Live Demo"
+        title="Test Gemma 4 on HTML or any public URL"
       >
         <p>
           Runs sandboxed Chromium{" "}
-          <code className="text-sm text-foreground">axe-core {meta.axe_version}</code>{" "}
-          (network-isolated for safety & determinism) and live{" "}
-          <code className="text-sm text-foreground">{meta.base}</code> vs{" "}
-          <code className="text-sm text-foreground">{meta.model}</code> on Modal H200 GPUs
-          (scale-to-zero when idle; first cold boot takes ~2–3 min for 51.6 GB bfloat16 MoE weights,
-          then repairs run in ~10–25 s).
+          <code className="text-sm text-foreground">axe-core {meta.axe_version}</code> and live Base
+          vs Locked Gemma 4 on Modal H200 GPUs. Idle containers wake in 2 to 3 minutes, then warm
+          repairs finish in 10 to 25 seconds.
         </p>
       </SectionHeading>
 
@@ -691,8 +687,8 @@ export function LivePlayground() {
 
         {busy === "repair" && elapsed >= 6 && (
           <p role="status" aria-live="polite" className="mt-3 text-xs text-muted-foreground">
-            Waking scale-to-zero Modal H200 vLLM containers (51.6 GB bfloat16 MoE) — cold start
-            takes ~2–3 min on the first call; warm repairs finish in ~10–25 s.
+            Modal H200 containers are waking from idle (51.6 GB weights). The first call takes 2 to
+            3 minutes. Warm runs finish in 10 to 25 seconds.
           </p>
         )}
 
