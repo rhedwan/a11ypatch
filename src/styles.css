@@ -174,25 +174,106 @@
     border-color: var(--color-border);
   }
 
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
-  body { font-size: 14px; line-height: 1.6; text-rendering: optimizeLegibility; }
-  h1, h2, h3, h4 { line-height: 1.2; }
-  h1 { font-weight: 700; letter-spacing: -0.04em; }
-  h2 { font-weight: 400; letter-spacing: -0.02em; }
-  code, pre, kbd { font-family: var(--font-mono); }
-  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+  body {
+    font-size: 14px;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+  }
+  h1 {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  h2 {
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-@utility tnum { font-variant-numeric: tabular-nums; }
-@utility prose-w { max-width: 68ch; font-size: 1rem; line-height: 1.65; }
-@utility card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px;
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+@utility prose-w {
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+@utility card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.a11y-shiki {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.a11y-shiki pre {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  background: transparent !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  box-sizing: border-box;
+}
+.a11y-shiki code {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.a11y-shiki .line {
+  display: block;
+  padding-inline: 0.25rem;
+  border-radius: 3px;
+}
+.a11y-shiki .a11y-diff-add {
+  background-color: var(--pass-tint);
+  box-shadow: inset 2px 0 0 var(--pass);
+}
+.a11y-shiki .a11y-diff-del {
+  background-color: var(--fail-tint);
+  box-shadow: inset 2px 0 0 var(--fail);
+  text-decoration: line-through;
+  opacity: 0.88;
 }

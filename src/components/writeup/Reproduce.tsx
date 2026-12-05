@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { corpusStats as c, headline as h, meta } from "@/data/results";
+import { CodeBlock } from "./CodeBlock";
 import { Badge, Segmented, SectionHeading } from "./ui";
 
 const cmds = {
@@ -90,7 +91,7 @@ export function Reproduce() {
         </p>
       </SectionHeading>
 
-      <div className="card overflow-hidden">
+      <div className="card min-w-0 max-w-full overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-2.5">
           <Segmented
             label="Reproduction command"
@@ -116,9 +117,12 @@ export function Reproduce() {
             Copy
           </button>
         </div>
-        <pre className="overflow-x-auto p-4 text-[0.78rem] leading-relaxed">
-          <code>{cmds[tab]}</code>
-        </pre>
+        <CodeBlock
+          code={cmds[tab]}
+          language="bash"
+          maxHeightClass="max-h-96"
+          className="rounded-none border-0 bg-transparent p-4"
+        />
         <p aria-live="polite" className="sr-only">
           {copied}
         </p>

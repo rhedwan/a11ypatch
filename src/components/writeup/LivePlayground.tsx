@@ -3,6 +3,7 @@ import { AlertCircle, Check, Globe, Loader2, Play, ShieldCheck, Volume2, X } fro
 import { DEMO_API_BASE, livePresets, meta } from "@/data/results";
 import { extractScreenReaderDiff } from "@/lib/screenReader";
 import { cn } from "@/lib/utils";
+import { CodeBlock } from "./CodeBlock";
 import { Badge, FilterPill, Segmented, SectionHeading } from "./ui";
 
 type InputTab = "paste" | "url";
@@ -117,7 +118,7 @@ function ViolationNodesList({
         {nodes.map((node, idx) => (
           <li
             key={`${node.rule_id}-${idx}`}
-            className="rounded-md border border-border bg-card p-2.5 text-xs"
+            className="min-w-0 max-w-full overflow-hidden rounded-md border border-border bg-card p-2.5 text-xs"
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="fail">
@@ -129,9 +130,9 @@ function ViolationNodesList({
               </span>
             </div>
             {node.html && (
-              <pre className="mt-1.5 overflow-x-auto rounded bg-muted/60 px-2 py-1 font-mono text-[0.72rem] text-foreground">
-                <code>{node.html}</code>
-              </pre>
+              <div className="mt-1.5 min-w-0 max-w-full">
+                <CodeBlock code={node.html} language="html" compact maxHeightClass="max-h-36" />
+              </div>
             )}
             {node.target?.[0] && (
               <p className="mt-1 truncate font-mono text-[0.68rem] text-muted-foreground">
@@ -142,43 +143,6 @@ function ViolationNodesList({
         ))}
       </ul>
     </div>
-  );
-}
-
-function DiffCode({ html, compareTo }: { html: string; compareTo: string }) {
-  const ref = new Set(compareTo.split("\n").map((l) => l.trim()));
-  const lines = html.split("\n");
-  const cur = new Set(lines.map((l) => l.trim()));
-  const removed = compareTo.split("\n").filter((l) => !cur.has(l.trim()));
-  return (
-    <pre className="max-h-72 overflow-auto rounded-md border border-border bg-muted/50 p-3 text-[0.76rem] leading-relaxed">
-      <code>
-        {lines.map((l, i) => {
-          const added = !ref.has(l.trim());
-          return (
-            <span key={i} className={cn("block whitespace-pre", added && "bg-pass-tint text-pass")}>
-              <span aria-hidden="true" className="select-none pr-2 text-muted-foreground">
-                {added ? "+" : " "}
-              </span>
-              {added && <span className="sr-only">added: </span>}
-              {l}
-            </span>
-          );
-        })}
-        {removed.map((l, i) => (
-          <span
-            key={`r${i}`}
-            className="block whitespace-pre bg-fail-tint text-fail line-through decoration-1"
-          >
-            <span aria-hidden="true" className="select-none pr-2">
-              −
-            </span>
-            <span className="sr-only">removed: </span>
-            {l}
-          </span>
-        ))}
-      </code>
-    </pre>
   );
 }
 
@@ -202,7 +166,7 @@ function LiveArmCard({
   return (
     <div
       className={cn(
-        "card min-w-0 p-4 border-t-4",
+        "card min-w-0 max-w-full overflow-hidden p-4 border-t-4",
         tone === "grpo" ? "border-t-grpo" : "border-t-baseline",
       )}
     >
@@ -238,8 +202,8 @@ function LiveArmCard({
         {arm.empty_alt_guard && <Badge tone="sft">empty-alt penalty (0.60)</Badge>}
       </div>
 
-      <div className="mt-3">
-        <DiffCode html={displayHtml} compareTo={originalHtml} />
+      <div className="mt-3 min-w-0 max-w-full">
+        <CodeBlock code={displayHtml} language="html" compareTo={originalHtml} diffMode />
       </div>
 
       {arm.structure_reasons.length > 0 && (
@@ -249,13 +213,13 @@ function LiveArmCard({
       )}
 
       {srChanges.length > 0 && (
-        <div className="mt-3 rounded-md border border-border bg-muted/40 p-3">
+        <div className="mt-3 min-w-0 max-w-full overflow-hidden rounded-md border border-border bg-muted/40 p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-foreground">
             <Volume2 className="size-3.5" aria-hidden="true" /> Screen reader announcement preview
           </p>
           <ul className="mt-2 space-y-1 text-xs">
             {srChanges.map((c, idx) => (
-              <li key={idx} className="font-mono">
+              <li key={idx} className="font-mono break-words [overflow-wrap:anywhere]">
                 <span className="text-fail line-through">"{c.before}"</span>{" "}
                 <span aria-hidden="true" className="text-muted-foreground">
                   →
@@ -763,7 +727,7 @@ export function LivePlayground() {
 
             <div
               className={cn(
-                "grid gap-4",
+                "grid min-w-0 max-w-full gap-4",
                 repairRes.base && repairRes.locked ? "lg:grid-cols-2" : "grid-cols-1",
               )}
             >
