@@ -10,7 +10,7 @@ function WebProblemDonut() {
   return (
     <div className="card flex flex-col justify-between p-5">
       <div>
-        <p className="text-xs font-medium text-muted-foreground">01 · The web problem</p>
+        <p className="text-xs font-medium text-muted-foreground">The web problem</p>
         <h2 className="mt-1 text-base font-semibold text-foreground">
           Almost every homepage fails WCAG
         </h2>
@@ -99,7 +99,7 @@ function StructureBreakCard() {
   return (
     <div className="card flex flex-col justify-between p-5">
       <div>
-        <p className="text-xs font-medium text-muted-foreground">02 · Why prompted LLMs fail</p>
+        <p className="text-xs font-medium text-muted-foreground">Why prompted LLMs fail</p>
         <h2 className="mt-1 text-base font-semibold text-foreground">
           HTML structure breaks (lower is better)
         </h2>
@@ -141,7 +141,8 @@ function StructureBreakCard() {
       </svg>
 
       <p className="text-xs text-muted-foreground">
-        Prompted models rewrite tags and break pages. Browser RL cuts breaks by 66.3%.
+        Prompted models rewrite tags and break pages. Browser RL cuts breaks by 66.3% vs Kimi K2.5
+        and 64.2% vs Base Gemma 4.
       </p>
     </div>
   );
@@ -174,7 +175,7 @@ function AccuracyLiftCard() {
   return (
     <div className="card flex flex-col justify-between p-5">
       <div>
-        <p className="text-xs font-medium text-muted-foreground">03 · Held-out test result</p>
+        <p className="text-xs font-medium text-muted-foreground">Held-out test result</p>
         <h2 className="mt-1 text-base font-semibold text-foreground">
           Full repairs across 676 unseen sections
         </h2>
@@ -346,8 +347,9 @@ export function Hero() {
             </span>
           </dd>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge tone="grpo">${h.cost_per_1k.gemma4_batched_h200.toFixed(2)} batched</Badge>
-            <span className="text-xs text-muted-foreground">6.5x cheaper on H200</span>
+            <span className="text-xs text-muted-foreground">
+              Same 676-row greedy test run, 1x H200
+            </span>
           </div>
         </div>
 

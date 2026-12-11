@@ -83,7 +83,7 @@ function HeadToHeadInfographic() {
       label: "Inference cost per 1,000 sections",
       kimi: `$${h.cost_per_1k.kimi_openrouter.toFixed(2)} (OpenRouter)`,
       base: `$${h.cost_per_1k.gemma4_greedy_h200.toFixed(2)} (H200)`,
-      locked: `$${h.cost_per_1k.gemma4_greedy_h200.toFixed(2)} greedy / $${h.cost_per_1k.gemma4_batched_h200.toFixed(2)} batched`,
+      locked: `$${h.cost_per_1k.gemma4_greedy_h200.toFixed(2)} greedy / $${h.cost_per_1k.gemma4_batched_h200.toFixed(2)} in the 4x temp=1.0 run`,
     },
   ];
 
@@ -272,7 +272,7 @@ function HeadToHeadInfographic() {
                 viewBox="0 0 320 82"
                 className="mt-2 w-full"
                 role="img"
-                aria-label="Cost per 1000 sections: Kimi K2.5 on OpenRouter 1.36 dollars, Locked Gemma 4 H200 greedy 0.74 dollars, Locked Gemma 4 H200 batched 0.21 dollars"
+                aria-label="Cost per 1000 sections: Kimi K2.5 on OpenRouter 1.36 dollars, Locked Gemma 4 H200 greedy 0.74 dollars, Locked Gemma 4 H200 in the 4-sample temperature 1.0 run 0.21 dollars"
               >
                 {[
                   {
@@ -286,7 +286,7 @@ function HeadToHeadInfographic() {
                     c: "var(--grpo)",
                   },
                   {
-                    label: "Locked G4 (H200 batched)",
+                    label: "Locked G4 (4x temp=1.0 run)",
                     val: h.cost_per_1k.gemma4_batched_h200,
                     c: "var(--pass)",
                   },

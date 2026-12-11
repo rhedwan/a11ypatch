@@ -24,7 +24,7 @@
       "model": "https://huggingface.co/rhedwan/gemma4-26b-a4b-a11y-repair-grpo",
       "dataset": "https://huggingface.co/datasets/rhedwan/halo-a11y-repair-dataset",
       "lovable_repo": "https://github.com/rhedwan/a11ypatch",
-      "halo_fork": "https://github.com/rhedwan/halo",
+      "halo_fork": "https://github.com/rhedwan/halo/tree/ft-gemma/a11y-repair-rl",
       "live_url": "https://a11ypatch.lovable.app"
     }
   },

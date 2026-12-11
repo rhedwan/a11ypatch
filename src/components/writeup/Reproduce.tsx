@@ -9,7 +9,9 @@ const cmds = {
 python a11y-repair-rl/eval/score_model.py \\
   --model ${meta.model} \\
   --dataset ${meta.dataset} \\
-  --split test --seed 42 --output-dir /tmp/a11y-eval`,
+  --split test --seed 42 \\
+  --grader-url https://grader.rhedwan.com \\
+  --output-dir /tmp/a11y-eval`,
   train: `# Two-stage Gemma 4 26B-A4B pipeline on Modal H200
 cd a11y-repair-rl
 python scripts/modal_gemma4_rollouts.py rollouts --name gemma4-grpo-r1 --mode full --gpu-shards 2 --grade-shards 4
